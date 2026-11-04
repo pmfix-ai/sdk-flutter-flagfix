@@ -1,0 +1,12 @@
+name: flagfix
+description: SDK FlagFix pour Flutter et Dart — feature flags et analytics produit.
+version: 0.1.0
+homepage: https://flagfix.io
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  http: ^1.2.2
+
+dev_dependencies:
+  test: ^1.25.8
