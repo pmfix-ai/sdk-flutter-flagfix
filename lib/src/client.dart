@@ -84,6 +84,7 @@ class ElokoClient {
   int _generation = 0;
   int _accepted = 0;
   String? _lastError;
+  final List<void Function(String)> _trackListeners = [];
 
   static ElokoClient server(String serverKey, String apiHost) =>
       ElokoClient(sdkKey: serverKey, apiHost: apiHost, mode: 'server');
@@ -120,8 +121,34 @@ class ElokoClient {
     return _capture('identify', '\$identify', traits, null);
   }
 
-  TrackReceipt track(String name, [Map<String, Object?> properties = const {}]) =>
-      _capture('track', name, properties, null);
+  TrackReceipt track(String name, [Map<String, Object?> properties = const {}]) {
+    final receipt = _capture('track', name, properties, null);
+    if (receipt.queued) {
+      for (final listener in List.of(_trackListeners)) {
+        try {
+          listener(name);
+        } catch (_) {}
+      }
+    }
+    return receipt;
+  }
+
+  /// Clé de ciblage courante : l'utilisateur identifié, sinon l'appareil anonyme.
+  String get targetingKey => userId ?? anonymousId;
+
+  /// Appelé après chaque `track` accepté (utilisé par `ElokoSurveys`). Retourne le désabonnement.
+  void Function() addTrackListener(void Function(String name) listener) {
+    _trackListeners.add(listener);
+    return () => _trackListeners.remove(listener);
+  }
+
+  /// POST JSON vers l'API runtime avec la clé SDK (questionnaires in-app).
+  Future<HttpResult> runtimePost(String path, Map<String, Object?> body) => _transport(
+        'POST',
+        '$apiHost$path',
+        {_header: sdkKey, 'Content-Type': 'application/json'},
+        utf8.encode(jsonEncode(body)),
+      );
 
   TrackReceipt trackExposure(String key, [Map<String, Object?> details = const {}]) =>
       _emitExposure(key, details, false);

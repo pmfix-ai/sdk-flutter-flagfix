@@ -114,3 +114,30 @@ Par défaut, le paquet `http`.
 Pas de fichier, pas de détection de connexion, pas de timer, pas de SSE. Pas de `bindUser`, `setTraits` ni `reset` : pour changer d’utilisateur, rappeler `identify`. `shutdown` vide la file puis marque le client arrêté.
 
 Les plugins natifs [iOS](https://github.com/pmfix-ai/sdk-ios-flagfix) et [Android](https://github.com/pmfix-ai/sdk-android-flagfix) couvrent disque et réseau pour Swift et Kotlin, pas pour ce client Dart.
+
+## Questionnaires in-app
+
+Le moteur `ElokoSurveys` est en Dart pur (dans `package:eloko`). L’interface Flutter est dans le paquet voisin `flutter/` (`eloko_flutter`), pour que le SDK reste utilisable côté serveur sans Flutter.
+
+```yaml
+dependencies:
+  eloko_flutter:
+    git:
+      url: https://github.com/pmfix-ai/sdk-flutter-flagfix.git
+      path: flutter
+```
+
+```dart
+final eloko = ElokoClient.client('<CLIENT_SDK_KEY>', 'https://api.eloko.app');
+await eloko.start();
+final surveys = ElokoSurveys(client: eloko, platform: 'FLUTTER', locale: 'fr')..start();
+surveys.onSurvey((prompt) => showElokoSurvey(navigatorKey.currentContext!, prompt));
+await surveys.refresh();
+
+// À chaque changement de route (par exemple dans un NavigatorObserver) :
+surveys.setScreen('/checkout');
+```
+
+- Le serveur applique le ciblage (segments, plateforme, échantillon) et la pression (plafond, délai de grâce, déjà répondu ou fermé). Le SDK choisit seulement le moment : écran, événement `track`, délai.
+- `showElokoSurvey` ouvre une feuille du bas (ou un dialogue si la diffusion demande `CENTER`) : une question par étape, consentement à la fin si la campagne le demande, fr / en / ar (RTL). Fermer sans répondre est signalé au serveur.
+- Rendu maison : utiliser `prompt.shown()`, `prompt.submit(...)` et `prompt.dismiss()`.
