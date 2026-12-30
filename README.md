@@ -1,39 +1,39 @@
-# FlagFix pour Flutter
+# Eloko pour Flutter
 
-Client Dart des **feature flags** et de l’**analytics** FlagFix, pour Flutter et Dart (iOS, Android, desktop, web). Les appels réseau sont asynchrones. SDK Dart `>=3.3 <4`. Dépendance : `http`.
+Client Dart des **feature flags** et de l’**analytics** Eloko, pour Flutter et Dart (iOS, Android, desktop, web). Les appels réseau sont asynchrones. SDK Dart `>=3.3 <4`. Dépendance : `http`.
 
-Paquet `flagfix` `0.1.0`.
+Paquet `eloko` `0.1.0`.
 
 ## Installer
 
 ```yaml
 dependencies:
-  flagfix:
+  eloko:
     git:
       url: https://github.com/pmfix-ai/sdk-flutter-flagfix.git
 ```
 
 ```dart
-import 'package:flagfix/flagfix.dart';
+import 'package:eloko/eloko.dart';
 ```
 
 ## Choisir la clé
 
 | Fabrique | Clé | Évaluation |
 | --- | --- | --- |
-| `FlagFixClient.server(serverKey, apiHost)` | server | `POST /api/v1/runtime/evaluate-all` |
-| `FlagFixClient.client(clientKey, apiHost)` | client | `POST /api/v1/runtime/evaluate-public` |
+| `ElokoClient.server(serverKey, apiHost)` | server | `POST /api/v1/runtime/evaluate-all` |
+| `ElokoClient.client(clientKey, apiHost)` | client | `POST /api/v1/runtime/evaluate-public` |
 
-En-tête : `X-FlagFix-Sdk-Key`. `apiHost` et la clé sont obligatoires. Le port `18080` envoie l’ingest vers `18081`.
+En-tête : `X-Eloko-Sdk-Key`. `apiHost` et la clé sont obligatoires. Le port `18080` envoie l’ingest vers `18081`.
 
 Sur une application mobile, utiliser une clé **client**.
 
 ## Démarrage
 
 ```dart
-final client = FlagFixClient.client(
+final client = ElokoClient.client(
   'ff_development_client-sdk.xxxx',
-  'https://api.flagfix.io',
+  'https://api.eloko.app',
   defaultFlags: const {'beta_banner': false},
 );
 await client.start();

@@ -3,9 +3,9 @@ import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
-const sdkName = 'flagfix-flutter';
+const sdkName = 'eloko-flutter';
 const sdkVersion = '0.1.0';
-const _header = 'X-FlagFix-Sdk-Key';
+const _header = 'X-Eloko-Sdk-Key';
 
 class HttpResult {
   HttpResult(this.status, this.headers, this.body);
@@ -28,8 +28,8 @@ class TrackReceipt {
   final String? reason;
 }
 
-class FlagFixException implements Exception {
-  FlagFixException(this.message);
+class ElokoException implements Exception {
+  ElokoException(this.message);
   final String message;
   @override
   String toString() => message;
@@ -37,8 +37,8 @@ class FlagFixException implements Exception {
 
 /// Client Flutter / Dart. Les appels réseau sont asynchrones.
 /// `mode` vaut `server` (evaluate-all) ou `client` (evaluate-public).
-class FlagFixClient {
-  FlagFixClient({
+class ElokoClient {
+  ElokoClient({
     required this.sdkKey,
     required String apiHost,
     this.mode = 'server',
@@ -85,14 +85,14 @@ class FlagFixClient {
   int _accepted = 0;
   String? _lastError;
 
-  static FlagFixClient server(String serverKey, String apiHost) =>
-      FlagFixClient(sdkKey: serverKey, apiHost: apiHost, mode: 'server');
+  static ElokoClient server(String serverKey, String apiHost) =>
+      ElokoClient(sdkKey: serverKey, apiHost: apiHost, mode: 'server');
 
-  static FlagFixClient client(String clientKey, String apiHost) =>
-      FlagFixClient(sdkKey: clientKey, apiHost: apiHost, mode: 'client');
+  static ElokoClient client(String clientKey, String apiHost) =>
+      ElokoClient(sdkKey: clientKey, apiHost: apiHost, mode: 'client');
 
   Future<void> start() async {
-    if (_shuttingDown) throw FlagFixException('SHUTTING_DOWN');
+    if (_shuttingDown) throw ElokoException('SHUTTING_DOWN');
     if (_started) return;
     await refreshFlags();
     _started = true;
